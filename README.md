@@ -1,0 +1,2 @@
+# DJANGO CLASS
+- this is my django class tutorial project, just a beginning of some students django journey it entails users authentication, using SUPABASE (POSTRGESDB), Templates setup, static setup  etc.
