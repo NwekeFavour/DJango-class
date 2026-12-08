@@ -7,7 +7,7 @@
 # {3,20}	Minimum 3, maximum 20 characters
 # $	End of string
 # pip install djangorestframework-simplejwt
-
+                                        
 
 from django.shortcuts import render
 from django.http import JsonResponse
