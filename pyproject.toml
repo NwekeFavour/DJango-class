@@ -9,3 +9,7 @@ dependencies = [
     "psycopg[binary]",
     "python-dotenv",
 ]
+
+
+[tool.vercel]
+entrypoint = "root.wsgi:application"
