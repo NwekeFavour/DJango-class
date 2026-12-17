@@ -32,7 +32,7 @@ DEBUG = True
 ALLOWED_HOSTS = [
     "127.0.0.1",
     ".vercel.app",
-    "onrender.com"
+    "test-django-0db2.onrender.com"
 ]
 
 
