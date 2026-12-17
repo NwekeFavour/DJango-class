@@ -30,7 +30,9 @@ SECRET_KEY = 'django-insecure-oj+d4fvi$k@py1rz9rstz)!+2!_&@x%%m_#pktxl9ts%qqh+u)
 DEBUG = True
 
 ALLOWED_HOSTS = [
-    ".vercel.app"
+    "127.0.0.1",
+    ".vercel.app",
+    "render.com"
 ]
 
 

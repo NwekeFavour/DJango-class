@@ -383,7 +383,7 @@ def update_user(request, userid):
 #     }, status=200)            
 
 
-
+@csrf_exempt
 def DeleteUser(request, userid):
     if request.method == "DELETE":
         user = User.objects.get(id=userid)
