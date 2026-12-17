@@ -10,7 +10,7 @@
                                         
 
 from django.shortcuts import render
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse, Http404
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password, check_password
 import json
@@ -27,6 +27,9 @@ User = get_user_model()
 
 
 def getUsers(request):
+    return render(request, 'users/profile.html')
+
+def getAllUsersPage(request):
     return render(request, 'users/users.html')
 
 def sign_up(request):
@@ -175,74 +178,8 @@ def getAllUsers(request):
         })
         
             
-
-# def login(request):
-
-#     # Only allow POST requests
-#     if request.method != "POST":
-#         return JsonResponse({
-#             "success": False,
-#             "message": "Method not allowed"
-#         }, status=405)
-
-#     try:
-#         # Convert JSON request body into Python dictionary
-#         data = json.loads(request.body)
-
-#         # Extract login credentials
-#         username = data.get("username")
-#         password = data.get("password")
-
-#         # Validate required fields
-#         if not username or not password:
-#             return JsonResponse({
-#                 "success": False,
-#                 "message": "Username and password are required"
-#             }, status=400)
-
-#         # Authenticate the user
-#         user = authenticate(
-#             request,
-#             username=username,
-#             password=password
-#         )
-
-#         # Check if authentication was successful
-#         if user is None:
-#             return JsonResponse({
-#                 "success": False,
-#                 "message": "Invalid username or password"
-#             }, status=401)
-
-#         # Generate JWT tokens
-#         refresh = RefreshToken.for_user(user)
-
-#         access_token = str(refresh.access_token)
-#         refresh_token = str(refresh)
-
-#         # Return successful response
-#         return JsonResponse({
-#             "success": True,
-#             "message": "Login successful",
-#             "user": {
-#                 "id": user.id,
-#                 "username": user.username,
-#                 "fullname": user.first_name + " " + user.last_name,
-#                 "email": user.email
-#             },
-#             "tokens": {
-#                 "access": access_token,
-#                 "refresh": refresh_token
-#             }
-#         }, status=200)
-
-#     except json.JSONDecodeError:
-#         return JsonResponse({
-#             "success": False,
-#             "message": "Invalid JSON data"
-#         }, status=400)
-        
-        
+    
+   
 @csrf_exempt
 def sign_in(request):
     if request.method == "POST":
@@ -279,7 +216,7 @@ def sign_in(request):
             if not check_password(password, user.password):
                 return JsonResponse({
                     "success": False,
-                    "message": "invalid secret credentials"
+                    "message": "invalid credentials"
                 }, status=400)
             
             refresh = RefreshToken.for_user(user)
@@ -307,3 +244,153 @@ def sign_in(request):
                 "success": False,
                 "message": "Invalid JSON data"
             }, status=400)
+            
+      
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])         
+def getUser(request, user_id):    
+    try: 
+        user = User.objects.get(id=user_id)
+        if not user:
+            return HttpResponse("User does not exist")
+        return JsonResponse(
+            {
+                "firstName": user.first_name,
+                "lastName": user.last_name,
+                "email": user.email
+            }
+        )
+        
+        
+    except json.JSONDecodeError:
+        return JsonResponse({
+            "success": False,
+            "message": "Invalid JSON data"
+        }, status=400)
+        
+          
+@api_view(['PUT'])
+@permission_classes([IsAuthenticated])   
+def update_user(request, userid):
+    if request.method == "PUT":
+        if request.user.id != userid:
+            return JsonResponse({
+                "status" : 403,
+                "message": "user cannot be found!",
+                "success": False
+            }, status=403)
+            
+        try:
+            # first step  
+            # table
+            user = User.objects.get(id=userid)
+            if not user:
+                return JsonResponse({
+                    "sucess": False,
+                    "message" : "User not found"
+                })
+                
+            data = request.data
+            
+            email = data.get("email", user.email)
+            
+            if User.objects.filter(email=email).exclude(id=userid).exists():
+                return JsonResponse({
+                    "message" : "User already exists"
+                })
+            
+            
+            user.first_name = data.get("firstname", user.first_name)
+            user.email = email
+            user.last_name = data.get("lastname", user.last_name)
+            
+            
+            user.save()
+            # saving new information in the db
+            
+            return JsonResponse({
+                "success": True,
+                "message": "User successfully updated",
+                "email": user.email,
+                "firstname": user.first_name,
+                "lastname": user.last_name
+            })
+            
+        except json.JSONDecodeError:
+            return JsonResponse({
+                "success": False,
+                "message": "API Error"
+            })
+    else: 
+        return HttpResponse("this is the wrong route")
+            
+            
+# @api_view(['PUT'])
+# @permission_classes([IsAuthenticated])
+# def update_user(request, user_id):
+#     if request.user.id != user_id:
+#         return JsonResponse({
+#             "success": False,
+#             "message": "You can only update your own account"
+#         }, status=403)
+
+#     try:
+#         user = User.objects.get(id=user_id)
+#     except User.DoesNotExist:
+#         return JsonResponse({
+#             "success": False,
+#             "message": "User not found"
+#         }, status=404)
+
+#     data = request.data
+
+#     username = data.get("username", user.username)
+#     email = data.get("email", user.email)
+
+#     if User.objects.filter(username=username).exclude(id=user_id).exists():
+#         return JsonResponse({
+#             "success": False,
+#             "message": "Username already exists"
+#         }, status=400)
+
+#     if User.objects.filter(email=email).exclude(id=user_id).exists():
+#         return JsonResponse({
+#             "success": False,
+#             "message": "Email already exists"
+#         }, status=400)
+
+#     user.username = username
+#     user.first_name = data.get("first_name", user.first_name)
+#     user.last_name = data.get("last_name", user.last_name)
+#     user.email = email
+
+#     if data.get("password"):
+#         user.set_password(data["password"])
+
+#     user.save()
+
+#     return JsonResponse({
+#         "success": True,
+#         "message": "User updated successfully",
+#         "user": {
+#             "id": user.id,
+#             "username": user.username,
+#             "email": user.email,
+#             "first_name": user.first_name,
+#             "last_name": user.last_name
+#         }
+#     }, status=200)            
+
+
+
+def DeleteUser(request, userid):
+    if request.method == "DELETE":
+        user = User.objects.get(id=userid)
+        
+        user.delete()
+        
+        return JsonResponse({
+            "success": True,
+            "message" : "User Deleted Successfully"
+        })

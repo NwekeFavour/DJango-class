@@ -22,13 +22,22 @@ from users.views import getAllUsers
 from users.views import getUsers
 from users.views import login_page
 from users.views import sign_in
+from users.views import getUser
+from users.views import update_user
+from users.views import getAllUsersPage
+from users.views import DeleteUser
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/register/', create_account, name='create_account'),
     path('sign-up/', sign_up),
-    path('users/', getUsers),
+    path('profile/', getUsers),
     path('sign-in/', login_page),
     path('api/users/', getAllUsers),
-    path("api/sign-in/", sign_in)
+    path("api/sign-in/", sign_in),
+    path('api/user/<int:user_id>/', getUser),
+    path('api/update-user/<int:userid>/', update_user),
+    path('all-users/', getAllUsersPage),
+    path('api/delete/user/<int:userid>/', DeleteUser)
+    
 ]

@@ -1,1 +1,32 @@
- 
+.card-01{
+    display: flex;
+    justify-content: center;
+    align-content: center;
+    border: 1px solid #ffff;
+    width: 300px;
+    border-radius: 20px;
+    height: 400px;
+    margin: 0 auto;
+    background-color: white;
+    margin-top: 20px;
+}
+
+
+
+.username{
+    font-weight: 700;
+    font-size: 20px;
+}
+
+
+.divbtn{
+    position: absolute;
+    right: 0;
+    top: 0;
+}
+
+
+.divbtn button:hover {
+    background-color: red;
+    color: #fff;
+}
