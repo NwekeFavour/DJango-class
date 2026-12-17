@@ -1,3 +1,11 @@
-[tool.vercel]
-entrypoint = "root.wsgi:application"
-    
+[project]
+name = "django-class"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "Django>=5.2,<6.0",
+    "djangorestframework",
+    "djangorestframework-simplejwt",
+    "psycopg[binary]",
+    "python-dotenv",
+]
